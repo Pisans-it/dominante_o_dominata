@@ -47,12 +47,21 @@ git push -u origin main
 
 ## ⚙️ Configurazione
 
-### Cambiare la password admin
-Nel file `index.html`, cerca questa riga (circa linea 520):
+### Configurare Firebase Authentication e Admin
+Nel file `index.html`, nella sezione `CONFIGURATION`:
 ```javascript
-const ADMIN_PASSWORD = 'admin123'; // Cambia questa password!
+const FIREBASE_CONFIG = {
+    apiKey: 'INSERISCI_LA_TUA_API_KEY',
+    authDomain: 'dominan-a79a2.firebaseapp.com',
+    databaseURL: 'https://dominan-a79a2-default-rtdb.europe-west1.firebasedatabase.app',
+    projectId: 'dominan-a79a2'
+};
+
+const ADMIN_UID = 'HAYHK1SK41TBRaw74aiWv9DLwH02';
+const ADMIN_EMAIL = ''; // Opzionale: email precompilata nel form Admin
 ```
-Sostituisci `'admin123'` con la tua password sicura.
+- Inserisci la `apiKey` della tua Web App Firebase (da **Impostazioni progetto** → **Le tue app**).
+- Verifica che `ADMIN_UID` corrisponda all'UID dell'account amministratore su Firebase Authentication.
 
 ### Cambiare l'orario di reset
 Cerca questa riga:
@@ -85,17 +94,13 @@ dominan_dominat/
 - **Scelta utente**: salvata in `localStorage` sul dispositivo corrente.
 - **Risposte condivise (Admin)**: per vedere nell'Admin le risposte inviate da **altri dispositivi** (telefoni, PC diversi), è necessario configurare un database condiviso gratuito (Firebase Realtime Database). Senza configurazione, l'Admin mostra solo le risposte salvate sul dispositivo locale.
 
-### Configurare la sincronizzazione tra dispositivi (Firebase - gratuito)
+### Configurare la sincronizzazione e sicurezza (Firebase)
 
-1. Vai su [Firebase Console](https://console.firebase.google.com/) e crea un nuovo progetto gratuito.
-2. Nel menu a sinistra apri **Build** → **Realtime Database** → **Crea database**.
-3. Scegli la regione (es. `europe-west1`) e avvia in **modalità test** (o imposta regole con lettura/scrittura su `/responses`).
-4. Copia l'URL del database (es. `https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app`).
-5. Apri `index.html`, cerca `FIREBASE_DB_URL` e incolla l'URL:
-   ```javascript
-   const FIREBASE_DB_URL = 'https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app';
-   ```
-6. Fai commit e push su GitHub: da questo momento tutte le risposte da qualsiasi dispositivo appariranno automaticamente nel pannello Admin.
+1. Vai su [Firebase Console](https://console.firebase.google.com/) nel tuo progetto.
+2. In **Authentication** → **Sign-in method**, abilita **Anonimo** (per i visitatori) ed **Email/Password** (per l'Admin).
+3. In **Impostazioni progetto** → **Le tue app**, copia la `apiKey` Web e incollala in `FIREBASE_CONFIG.apiKey` dentro `index.html`.
+4. Assicurati che `ADMIN_UID` in `index.html` corrisponda al tuo utente Admin in Firebase Authentication.
+5. Fai commit e push su GitHub.
 
 ## 🎨 Personalizzazione
 
@@ -114,17 +119,16 @@ Il sito funziona su:
 
 ## ⚠️ Note importanti
 
-1. **Password admin**: Cambia la password di default (`admin123`) prima del deploy!
-2. **localStorage**: I dati sono salvati nel browser dell'utente. Se l'utente cancella i dati del browser o usa un altro dispositivo/browser, la scelta viene persa.
-3. **Privacy**: Nessun dato viene inviato a server esterni. Tutto rimane nel browser dell'utente.
-4. **Reset orario**: Il reset alle 7:00 usa l'orario locale del dispositivo dell'utente.
+1. **Sicurezza**: Nessuna password è salvata nel codice; l'accesso Admin usa Firebase Authentication (`signInWithEmailAndPassword`) e verifica `user.uid === ADMIN_UID`.
+2. **localStorage**: La scelta personale dell'utente viene salvata anche in `localStorage` per mostrare lo stato al ricaricamento della pagina.
+3. **Reset orario**: Il reset alle 7:00 usa l'orario locale del dispositivo dell'utente.
 
 ## 🎯 Accesso Admin
 
 1. Clicca il pulsante **"Admin"** in basso a sinistra
-2. Inserisci la password (default: `admin123`)
+2. Accedi con email e password del tuo account Firebase Admin
 3. Visualizza le statistiche e la lista delle risposte di oggi
-4. Clicca "Torna al sito" per tornare alla vista utente
+4. Clicca **"Torna al sito"** per tornare alla vista utente o **"Logout"** per uscire e tornare alla sessione anonima
 
 ---
 

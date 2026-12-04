@@ -190,7 +190,9 @@
             color: var(--text);
         }
 
-        input[type="text"] {
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
             width: 100%;
             padding: 1rem;
             border: 2px solid var(--border);
@@ -203,13 +205,17 @@
             font-size: 16px;
         }
 
-        input[type="text"]:focus {
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
         }
 
-        input[type="text"]::placeholder {
+        input[type="text"]::placeholder,
+        input[type="email"]::placeholder,
+        input[type="password"]::placeholder {
             color: var(--text-muted);
         }
 
@@ -854,11 +860,19 @@
                             </svg>
                             Torna al sito
                         </button>
+                        <button type="button" class="btn btn-danger" id="logoutAdminBtn" aria-label="Logout Admin">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" y1="12" x2="9" y2="12"/>
+                            </svg>
+                            Logout
+                        </button>
                     </div>
                 </div>
 
                 <div class="sync-banner" id="syncBanner">
-                    Modalita solo locale: per vedere le risposte da altri dispositivi, inserisci l'URL di Firebase Realtime Database in <code>FIREBASE_DB_URL</code> dentro <code>index.html</code> (vedi README).
+                    Configura <code>FIREBASE_CONFIG.apiKey</code> in <code>index.html</code> per attivare Firebase Authentication e la sincronizzazione tra dispositivi.
                 </div>
 
                 <div class="admin-stats">
@@ -892,19 +906,23 @@
         </div>
     </div>
 
-    <!-- Modal for admin password -->
+    <!-- Modal for admin login -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <h3 class="modal-title">Accesso Admin</h3>
-            <p class="modal-text">Inserisci la password per accedere al pannello admin</p>
-            <form id="adminPasswordForm">
+            <p class="modal-text">Accedi con le tue credenziali amministratore Firebase</p>
+            <form id="adminLoginForm">
+                <div class="form-group" style="text-align: left; margin-bottom: 1rem;">
+                    <label for="adminEmail" style="font-size: 0.85rem;">Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@esempio.com" required autocomplete="email" style="margin-top: 0.5rem;">
+                </div>
                 <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
                     <label for="adminPassword" style="font-size: 0.85rem;">Password</label>
-                    <input type="password" id="adminPassword" placeholder="Inserisci password" style="margin-top: 0.5rem; font-size: 16px;">
+                    <input type="password" id="adminPassword" placeholder="Inserisci password" required autocomplete="current-password" style="margin-top: 0.5rem;">
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="cancelAdminBtn">Annulla</button>
-                    <button type="submit" class="btn btn-primary">Accedi</button>
+                    <button type="submit" class="btn btn-primary" id="adminSubmitBtn">Accedi</button>
                 </div>
             </form>
         </div>
@@ -913,19 +931,56 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInAnonymously,
+            signInWithEmailAndPassword,
+            signOut
+        } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+        import {
+            getDatabase,
+            ref,
+            set,
+            get,
+            remove
+        } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js';
+
         // ==================== CONFIGURATION ====================
-        const ADMIN_PASSWORD = 'admin123'; // Cambia questa password!
+        // Inserisci la tua Web API Key da Firebase Console -> Impostazioni progetto -> Le tue app
+        const FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyBfuhPboraBqsAMoCCz0Ljm49sKz0Av_tY',
+            authDomain: 'dominan-a79a2.firebaseapp.com',
+            databaseURL: 'https://dominan-a79a2-default-rtdb.europe-west1.firebasedatabase.app',
+            projectId: 'dominan-a79a2'
+        };
+
+        // UID dell'amministratore autorizzato ad accedere al pannello Admin
+        const ADMIN_UID = 'HAYHK1SK41TBRaw74aiWv9DLwH02';
+        // Opzionale: inserisci qui la tua email admin per precompilarla nel form di login
+        const ADMIN_EMAIL = 'erpisa7@gmail.com';
+
         const RESET_HOUR = 7; // Reset alle 7:00
-        const FIREBASE_DB_URL = 'https://dominan-a79a2-default-rtdb.europe-west1.firebasedatabase.app';
         const STORAGE_KEY = 'dominare_daily_choice';
         const RESPONSES_KEY = 'dominare_responses';
+
+        // ==================== FIREBASE INIT ====================
+        const isFirebaseConfigured = Boolean(
+            FIREBASE_CONFIG.apiKey &&
+            !FIREBASE_CONFIG.apiKey.startsWith('INSERISCI')
+        );
+        const firebaseApp = isFirebaseConfigured ? initializeApp(FIREBASE_CONFIG) : null;
+        const auth = firebaseApp ? getAuth(firebaseApp) : null;
+        const db = firebaseApp ? getDatabase(firebaseApp) : null;
 
         // ==================== STATE ====================
         let currentUser = null;
         let currentChoice = null;
         let isAdminMode = false;
         let adminRefreshInterval = null;
+        let authReadyPromise = null;
 
         // ==================== DOM ELEMENTS ====================
         const screens = {
@@ -947,11 +1002,14 @@
 
         const adminBtn = document.getElementById('adminBtn');
         const modalOverlay = document.getElementById('modalOverlay');
-        const adminPasswordForm = document.getElementById('adminPasswordForm');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminEmailInput = document.getElementById('adminEmail');
         const adminPasswordInput = document.getElementById('adminPassword');
+        const adminSubmitBtn = document.getElementById('adminSubmitBtn');
         const cancelAdminBtn = document.getElementById('cancelAdminBtn');
         const backToUserBtn = document.getElementById('backToUserBtn');
         const refreshAdminBtn = document.getElementById('refreshAdminBtn');
+        const logoutAdminBtn = document.getElementById('logoutAdminBtn');
         const syncBanner = document.getElementById('syncBanner');
 
         const statTotal = document.getElementById('statTotal');
@@ -966,8 +1024,46 @@
         const toastContainer = document.getElementById('toastContainer');
 
         // ==================== UTILITY FUNCTIONS ====================
-        function getDbUrl() {
-            return FIREBASE_DB_URL.trim().replace(/\/+$/, '');
+        function isAdminAuthenticated(user = auth?.currentUser) {
+            return Boolean(user && user.uid === ADMIN_UID);
+        }
+
+        function initFirebaseAuth() {
+            if (!auth) return Promise.resolve(null);
+            if (authReadyPromise) return authReadyPromise;
+
+            authReadyPromise = new Promise((resolve) => {
+                let initialResolved = false;
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) {
+                        try {
+                            const cred = await signInAnonymously(auth);
+                            if (!initialResolved) {
+                                initialResolved = true;
+                                resolve(cred.user);
+                            }
+                            return;
+                        } catch (e) {
+                            console.error('Errore login anonimo:', e);
+                        }
+                    }
+                    if (!initialResolved) {
+                        initialResolved = true;
+                        resolve(user);
+                    }
+                });
+            });
+            return authReadyPromise;
+        }
+
+        async function ensureAuthenticatedUser() {
+            if (!auth) return null;
+            await initFirebaseAuth();
+            if (!auth.currentUser) {
+                const cred = await signInAnonymously(auth);
+                return cred.user;
+            }
+            return auth.currentUser;
         }
 
         function toUserKey(name) {
@@ -1096,20 +1192,19 @@
         }
 
         async function saveRemoteResponse(name, choice, timestamp) {
-            const dbUrl = getDbUrl();
-            if (!dbUrl) return;
+            if (!db) return;
 
             const todayKey = getTodayKey();
             const userKey = toUserKey(name);
             try {
-                const res = await fetch(`${dbUrl}/responses/${todayKey}/${userKey}.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, choice, timestamp })
+                const user = await ensureAuthenticatedUser();
+                if (!user) throw new Error('Utente non autenticato');
+                await set(ref(db, `responses/${todayKey}/${userKey}`), {
+                    name,
+                    choice,
+                    timestamp,
+                    uid: user.uid
                 });
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
             } catch (e) {
                 console.error('Errore salvataggio remoto:', e);
                 showToast('Salvato localmente, ma errore di sincronizzazione', 'error');
@@ -1122,14 +1217,12 @@
             currentUser = null;
             currentChoice = null;
 
-            const dbUrl = getDbUrl();
-            if (dbUrl && prevUser) {
+            if (db && prevUser) {
                 const todayKey = getTodayKey();
                 const userKey = toUserKey(prevUser);
                 try {
-                    await fetch(`${dbUrl}/responses/${todayKey}/${userKey}.json`, {
-                        method: 'DELETE'
-                    });
+                    await ensureAuthenticatedUser();
+                    await remove(ref(db, `responses/${todayKey}/${userKey}`));
                 } catch (e) {
                     console.error('Errore rimozione remota:', e);
                 }
@@ -1149,18 +1242,18 @@
         }
 
         async function getTodayResponses() {
-            const dbUrl = getDbUrl();
-            if (!dbUrl) {
+            if (!db) {
                 return getLocalTodayResponses();
+            }
+
+            if (!isAdminAuthenticated()) {
+                return [];
             }
 
             const todayKey = getTodayKey();
             try {
-                const res = await fetch(`${dbUrl}/responses/${todayKey}.json`);
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
-                const data = await res.json();
+                const snapshot = await get(ref(db, `responses/${todayKey}`));
+                const data = snapshot.val();
                 if (!data) return [];
                 return Object.values(data).filter(r => r && r.name && r.choice);
             } catch (e) {
@@ -1198,7 +1291,10 @@
         }
 
         async function updateAdminUI() {
-            syncBanner.classList.toggle('visible', !getDbUrl());
+            syncBanner.classList.toggle('visible', !isFirebaseConfigured);
+            if (!isAdminAuthenticated() && isFirebaseConfigured) {
+                return;
+            }
             const responses = await getTodayResponses();
 
             // Stats
@@ -1317,10 +1413,32 @@
         });
 
         // Admin access
+        async function enterAdminDashboard() {
+            isAdminMode = true;
+            showScreen('admin');
+            await updateAdminUI();
+            startAdminAutoRefresh();
+        }
+
         function openAdminModal() {
+            if (!isFirebaseConfigured) {
+                showToast('Configura prima FIREBASE_CONFIG.apiKey in index.html', 'error');
+                return;
+            }
+
+            if (isAdminAuthenticated()) {
+                enterAdminDashboard();
+                return;
+            }
+
             modalOverlay.classList.add('active');
+            adminEmailInput.value = ADMIN_EMAIL || '';
             adminPasswordInput.value = '';
-            adminPasswordInput.focus();
+            if (ADMIN_EMAIL) {
+                adminPasswordInput.focus();
+            } else {
+                adminEmailInput.focus();
+            }
         }
 
         function startAdminAutoRefresh() {
@@ -1351,19 +1469,42 @@
             }
         });
 
-        adminPasswordForm.addEventListener('submit', async (e) => {
+        adminLoginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (adminPasswordInput.value === ADMIN_PASSWORD) {
+            if (!auth) {
+                showToast('Firebase non configurato', 'error');
+                return;
+            }
+
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value;
+            if (!email || !password) {
+                showToast('Inserisci email e password', 'error');
+                return;
+            }
+
+            adminSubmitBtn.disabled = true;
+            try {
+                const credential = await signInWithEmailAndPassword(auth, email, password);
+                if (!isAdminAuthenticated(credential.user)) {
+                    await signOut(auth);
+                    await ensureAuthenticatedUser();
+                    showToast('Accesso negato: account non autorizzato', 'error');
+                    adminPasswordInput.value = '';
+                    adminPasswordInput.focus();
+                    return;
+                }
+
                 modalOverlay.classList.remove('active');
-                isAdminMode = true;
-                showScreen('admin');
-                await updateAdminUI();
-                startAdminAutoRefresh();
+                await enterAdminDashboard();
                 showToast('Accesso admin effettuato', 'success');
-            } else {
-                showToast('Password errata', 'error');
+            } catch (err) {
+                console.error('Errore login admin:', err);
+                showToast('Credenziali non valide', 'error');
                 adminPasswordInput.value = '';
                 adminPasswordInput.focus();
+            } finally {
+                adminSubmitBtn.disabled = false;
             }
         });
 
@@ -1377,6 +1518,22 @@
             stopAdminAutoRefresh();
             showScreen('user');
             updateUserUI();
+        });
+
+        logoutAdminBtn.addEventListener('click', async () => {
+            isAdminMode = false;
+            stopAdminAutoRefresh();
+            if (auth) {
+                try {
+                    await signOut(auth);
+                    await ensureAuthenticatedUser();
+                } catch (err) {
+                    console.error('Errore logout admin:', err);
+                }
+            }
+            showScreen('user');
+            updateUserUI();
+            showToast('Logout effettuato', 'info');
         });
 
         // Theme toggle
@@ -1406,8 +1563,11 @@
             initTheme();
             checkDailyReset();
 
-            const hasChoice = loadUserChoice();
+            loadUserChoice();
             updateUserUI();
+
+            // Avvia automaticamente l'autenticazione anonima Firebase per gli utenti
+            initFirebaseAuth();
 
             // Controlla reset ogni minuto
             setInterval(checkDailyReset, 60000);
