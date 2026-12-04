@@ -2,13 +2,19 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dominare o Essere Dominati</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        /* Improve mobile touch behavior for interactive elements */
+        button, .choice-btn, .btn, .theme-toggle, .admin-btn {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         :root {
@@ -127,11 +133,19 @@
             justify-content: center;
             transition: all 0.2s ease;
             z-index: 100;
+            /* Touch improvements */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .theme-toggle:hover {
             background: var(--surface-hover);
             transform: scale(1.05);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
         }
 
         .theme-toggle svg {
@@ -185,6 +199,8 @@
             color: var(--text);
             font-size: 1rem;
             transition: all 0.2s ease;
+            /* Prevent zoom on iOS */
+            font-size: 16px;
         }
 
         input[type="text"]:focus {
@@ -220,6 +236,9 @@
             flex-direction: column;
             align-items: center;
             gap: 0.5rem;
+            /* Touch improvements */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .choice-btn:hover {
@@ -230,6 +249,12 @@
         .choice-btn:focus {
             outline: none;
             border-color: var(--primary);
+        }
+
+        /* Active/touch state for mobile */
+        .choice-btn:active {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
         }
 
         .choice-btn.selected {
@@ -269,6 +294,9 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
+            /* Touch improvements */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .btn-primary {
@@ -279,6 +307,11 @@
         .btn-primary:hover {
             transform: translateY(-1px);
             box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
         }
 
         .btn-primary:disabled {
@@ -297,6 +330,11 @@
             background: var(--border);
         }
 
+        .btn-secondary:active {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
+        }
+
         .btn-danger {
             background: linear-gradient(135deg, var(--danger), #dc2626);
             color: white;
@@ -305,6 +343,11 @@
         .btn-danger:hover {
             transform: translateY(-1px);
             box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-danger:active {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
         }
 
         /* Status display */
@@ -412,10 +455,18 @@
             flex-wrap: wrap;
             gap: 0.75rem;
             transition: all 0.2s ease;
+            /* Touch improvements */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .response-item:hover {
             border-color: var(--primary);
+        }
+
+        .response-item:active {
+            transform: scale(0.99);
+            transition: transform 0.1s ease;
         }
 
         .response-info {
@@ -587,12 +638,20 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            /* Touch improvements */
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .admin-btn:hover {
             background: var(--surface-hover);
             color: var(--text);
             border-color: var(--primary);
+        }
+
+        .admin-btn:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
         }
 
         /* Mobile responsive */
@@ -712,7 +771,7 @@
                 <form id="choiceForm" style="display: none;">
                     <div class="form-group">
                         <label for="nameInput">Il tuo nome</label>
-                        <input type="text" id="nameInput" placeholder="Inserisci il tuo nome" required autocomplete="off">
+                        <input type="text" id="nameInput" placeholder="Inserisci il tuo nome" required autocomplete="off" style="font-size: 16px;">
                     </div>
 
                     <div class="form-group">
@@ -801,7 +860,7 @@
             <form id="adminPasswordForm">
                 <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
                     <label for="adminPassword" style="font-size: 0.85rem;">Password</label>
-                    <input type="password" id="adminPassword" placeholder="Inserisci password" style="margin-top: 0.5rem;">
+                    <input type="password" id="adminPassword" placeholder="Inserisci password" style="margin-top: 0.5rem; font-size: 16px;">
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="cancelAdminBtn">Annulla</button>
@@ -1095,14 +1154,24 @@
         }
 
         // ==================== EVENT HANDLERS ====================
-        // Choice buttons
+        // Choice buttons - support both click and touch for mobile
+        function handleChoiceSelect(btn) {
+            choiceBtns.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            currentChoice = btn.dataset.choice;
+            submitBtn.disabled = !nameInput.value.trim();
+        }
+
         choiceBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                choiceBtns.forEach(b => b.classList.remove('selected'));
-                btn.classList.add('selected');
-                currentChoice = btn.dataset.choice;
-                submitBtn.disabled = !nameInput.value.trim();
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                handleChoiceSelect(btn);
             });
+            // Touch events for better mobile responsiveness
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handleChoiceSelect(btn);
+            }, { passive: false });
         });
 
         // Name input
@@ -1122,23 +1191,52 @@
             }
         });
 
-        // Change mind
-        changeMindBtn.addEventListener('click', () => {
+        // Touch support for form submit button
+        submitBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            choiceForm.dispatchEvent(new Event('submit'));
+        }, { passive: false });
+
+        // Change mind - with touch support
+        function handleChangeMind() {
             clearUserChoice();
             updateUserUI();
             showToast('Puoi fare una nuova scelta', 'info');
-        });
+        }
 
-        // Admin access
-        adminBtn.addEventListener('click', () => {
+        changeMindBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handleChangeMind();
+        });
+        changeMindBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleChangeMind();
+        }, { passive: false });
+
+        // Admin access - with touch support
+        function openAdminModal() {
             modalOverlay.classList.add('active');
             adminPasswordInput.value = '';
             adminPasswordInput.focus();
-        });
+        }
 
-        cancelAdminBtn.addEventListener('click', () => {
+        adminBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openAdminModal();
+        });
+        adminBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            openAdminModal();
+        }, { passive: false });
+
+        cancelAdminBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             modalOverlay.classList.remove('active');
         });
+        cancelAdminBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            modalOverlay.classList.remove('active');
+        }, { passive: false });
 
         modalOverlay.addEventListener('click', (e) => {
             if (e.target === modalOverlay) {
@@ -1161,14 +1259,35 @@
             }
         });
 
-        backToUserBtn.addEventListener('click', () => {
+        // Also handle touch on the submit button inside the modal
+        const adminSubmitBtn = adminPasswordForm.querySelector('button[type="submit"]');
+        adminSubmitBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            adminPasswordForm.dispatchEvent(new Event('submit'));
+        }, { passive: false });
+
+        backToUserBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             isAdminMode = false;
             showScreen('user');
             updateUserUI();
         });
+        backToUserBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isAdminMode = false;
+            showScreen('user');
+            updateUserUI();
+        }, { passive: false });
 
-        // Theme toggle
-        themeToggle.addEventListener('click', toggleTheme);
+        // Theme toggle - with touch support
+        themeToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleTheme();
+        });
+        themeToggle.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            toggleTheme();
+        }, { passive: false });
 
         // Check for daily reset on page load
         function checkDailyReset() {
