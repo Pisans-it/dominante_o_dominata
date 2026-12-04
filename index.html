@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dominare o Essere Dominati</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #334155;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="light"] {
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        /* Background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-hover);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Choice buttons */
+        .choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .choice-btn {
+            position: relative;
+            padding: 1.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: var(--background);
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .choice-btn:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .choice-btn.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.05));
+        }
+
+        .choice-btn.dominate.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.1));
+        }
+
+        .choice-btn.submissive.selected {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.1));
+        }
+
+        .choice-icon {
+            font-size: 2rem;
+        }
+
+        .choice-label {
+            font-size: 0.95rem;
+        }
+
+        /* Action buttons */
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Status display */
+        .status-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .status-card.dominate {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.05));
+            border-color: var(--primary);
+        }
+
+        .status-card.submissive {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(236, 72, 153, 0.05));
+            border-color: var(--secondary);
+        }
+
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .status-name {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .reset-info {
+            color: var(--warning);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Admin panel */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .admin-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .admin-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat.dominate .stat-value { color: var(--primary); }
+        .stat.submissive .stat-value { color: var(--secondary); }
+        .stat.total .stat-value { color: var(--text); }
+
+        .responses-list {
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .response-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .response-item:hover {
+            border-color: var(--primary);
+        }
+
+        .response-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .response-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .response-choice {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .response-choice.dominate {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+        }
+
+        .response-choice.submissive {
+            background: rgba(236, 72, 153, 0.2);
+            color: var(--secondary);
+        }
+
+        .response-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-text {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            min-width: 250px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.info { border-left: 4px solid var(--primary); }
+
+        .toast-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon { stroke: var(--success); }
+        .toast.error .toast-icon { stroke: var(--danger); }
+        .toast.info .toast-icon { stroke: var(--primary); }
+
+        /* Admin access button */
+        .admin-access {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            z-index: 100;
+        }
+
+        .admin-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-btn:hover {
+            background: var(--surface-hover);
+            color: var(--text);
+            border-color: var(--primary);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .choices {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .theme-toggle,
+            .admin-access {
+                top: 0.5rem;
+                right: 0.5rem;
+            }
+
+            .admin-access {
+                bottom: 0.5rem;
+                left: 0.5rem;
+            }
+
+            .toast-container {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambia tema">
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+    </button>
+
+    <!-- Admin Access -->
+    <div class="admin-access">
+        <button class="admin-btn" id="adminBtn" aria-label="Accesso Admin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Admin</span>
+        </button>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+            </div>
+            <h1>Dominare o Essere Dominati</h1>
+            <p class="subtitle">Scegli il tuo ruolo per oggi. La scelta si resetta ogni giorno alle 7:00.</p>
+        </header>
+
+        <!-- User Screen -->
+        <div class="screen active" id="userScreen">
+            <div class="card" id="userCard">
+                <!-- Status when already chosen -->
+                <div class="status-card" id="statusCard" style="display: none;">
+                    <div class="status-icon" id="statusIcon"></div>
+                    <div class="status-text" id="statusText"></div>
+                    <div class="status-name" id="statusName"></div>
+                    <div class="reset-info" id="resetInfo"></div>
+                </div>
+
+                <!-- Form for new choice -->
+                <form id="choiceForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="nameInput">Il tuo nome</label>
+                        <input type="text" id="nameInput" placeholder="Inserisci il tuo nome" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Oggi vuoi...</label>
+                        <div class="choices">
+                            <button type="button" class="choice-btn dominate" data-choice="dominate" aria-label="Dominare">
+                                <span class="choice-icon">👑</span>
+                                <span class="choice-label">Dominare</span>
+                            </button>
+                            <button type="button" class="choice-btn submissive" data-choice="submissive" aria-label="Essere dominata">
+                                <span class="choice-icon">🤷</span>
+                                <span class="choice-label">Essere dominata</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M20 6L9 17l-5-5"/>
+                        </svg>
+                        Conferma scelta
+                    </button>
+                </form>
+
+                <!-- Change mind button -->
+                <button type="button" class="btn btn-secondary" id="changeMindBtn" style="display: none; margin-top: 1rem;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M21 12a9 9 0 1 1-9 9 9.75 9.75 0 0 1 6.74-2.74L21 16"/>
+                    </svg>
+                    Cambia idea
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Screen -->
+        <div class="screen" id="adminScreen">
+            <div class="card">
+                <div class="admin-header">
+                    <h2 class="admin-title">Pannello Admin</h2>
+                    <button class="btn btn-secondary" id="backToUserBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"/>
+                            <polyline points="12 19 5 12 12 5"/>
+                        </svg>
+                        Torna al sito
+                    </button>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="stat total">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label">Totali</div>
+                    </div>
+                    <div class="stat dominate">
+                        <div class="stat-value" id="statDominate">0</div>
+                        <div class="stat-label">Dominare</div>
+                    </div>
+                    <div class="stat submissive">
+                        <div class="stat-value" id="statSubmissive">0</div>
+                        <div class="stat-label">Dominati</div>
+                    </div>
+                </div>
+
+                <div class="responses-list" id="responsesList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <p>Nessuna risposta per oggi</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Le risposte verranno mostrate qui</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for admin password -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 class="modal-title">Accesso Admin</h3>
+            <p class="modal-text">Inserisci la password per accedere al pannello admin</p>
+            <form id="adminPasswordForm">
+                <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+                    <label for="adminPassword" style="font-size: 0.85rem;">Password</label>
+                    <input type="password" id="adminPassword" placeholder="Inserisci password" style="margin-top: 0.5rem;">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAdminBtn">Annulla</button>
+                    <button type="submit" class="btn btn-primary">Accedi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const ADMIN_PASSWORD = 'admin123'; // Cambia questa password!
+        const RESET_HOUR = 7; // Reset alle 7:00
+        const STORAGE_KEY = 'dominare_daily_choice';
+        const RESPONSES_KEY = 'dominare_responses';
+
+        // ==================== STATE ====================
+        let currentUser = null;
+        let currentChoice = null;
+        let isAdminMode = false;
+
+        // ==================== DOM ELEMENTS ====================
+        const screens = {
+            user: document.getElementById('userScreen'),
+            admin: document.getElementById('adminScreen')
+        };
+
+        const userCard = document.getElementById('userCard');
+        const statusCard = document.getElementById('statusCard');
+        const choiceForm = document.getElementById('choiceForm');
+        const nameInput = document.getElementById('nameInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const changeMindBtn = document.getElementById('changeMindBtn');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusText = document.getElementById('statusText');
+        const statusName = document.getElementById('statusName');
+        const resetInfo = document.getElementById('resetInfo');
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+
+        const adminBtn = document.getElementById('adminBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const adminPasswordForm = document.getElementById('adminPasswordForm');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const cancelAdminBtn = document.getElementById('cancelAdminBtn');
+        const backToUserBtn = document.getElementById('backToUserBtn');
+
+        const statTotal = document.getElementById('statTotal');
+        const statDominate = document.getElementById('statDominate');
+        const statSubmissive = document.getElementById('statSubmissive');
+        const responsesList = document.getElementById('responsesList');
+
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = themeToggle.querySelector('.sun-icon');
+        const moonIcon = themeToggle.querySelector('.moon-icon');
+
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function getTodayKey() {
+            const now = new Date();
+            // Se prima delle 7:00, usa la data di ieri
+            if (now.getHours() < RESET_HOUR) {
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                return yesterday.toISOString().split('T')[0];
+            }
+            return now.toISOString().split('T')[0];
+        }
+
+        function getNextResetTime() {
+            const now = new Date();
+            const reset = new Date(now);
+            reset.setHours(RESET_HOUR, 0, 0, 0);
+            if (now.getHours() >= RESET_HOUR) {
+                reset.setDate(reset.getDate() + 1);
+            }
+            return reset;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>',
+                error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+                info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+            };
+
+            toast.innerHTML = `${icons[type]}<span>${message}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        // ==================== DATA MANAGEMENT ====================
+        function loadUserChoice() {
+            const todayKey = getTodayKey();
+            const stored = localStorage.getItem(STORAGE_KEY);
+
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    if (data.date === todayKey) {
+                        currentUser = data.name;
+                        currentChoice = data.choice;
+                        return true;
+                    }
+                } catch (e) {
+                    console.error('Errore parsing localStorage:', e);
+                }
+            }
+            return false;
+        }
+
+        function saveUserChoice(name, choice) {
+            const todayKey = getTodayKey();
+            const data = {
+                date: todayKey,
+                name: name,
+                choice: choice,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+            // Salva anche nelle risposte globali
+            saveResponse(name, choice);
+        }
+
+        function saveResponse(name, choice) {
+            const todayKey = getTodayKey();
+            let responses = {};
+            try {
+                const stored = localStorage.getItem(RESPONSES_KEY);
+                if (stored) responses = JSON.parse(stored);
+            } catch (e) {}
+
+            if (!responses[todayKey]) {
+                responses[todayKey] = [];
+            }
+
+            // Rimuovi eventuale risposta precedente dello stesso utente
+            responses[todayKey] = responses[todayKey].filter(r => r.name.toLowerCase() !== name.toLowerCase());
+
+            // Aggiungi nuova risposta
+            responses[todayKey].push({
+                name: name,
+                choice: choice,
+                timestamp: Date.now()
+            });
+
+            localStorage.setItem(RESPONSES_KEY, JSON.stringify(responses));
+        }
+
+        function clearUserChoice() {
+            localStorage.removeItem(STORAGE_KEY);
+            currentUser = null;
+            currentChoice = null;
+        }
+
+        function getTodayResponses() {
+            const todayKey = getTodayKey();
+            try {
+                const stored = localStorage.getItem(RESPONSES_KEY);
+                if (stored) {
+                    const responses = JSON.parse(stored);
+                    return responses[todayKey] || [];
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        // ==================== UI UPDATE ====================
+        function updateUserUI() {
+            if (currentUser && currentChoice) {
+                // Mostra status
+                choiceForm.style.display = 'none';
+                statusCard.style.display = 'block';
+                changeMindBtn.style.display = 'flex';
+
+                const isDominate = currentChoice === 'dominate';
+                statusCard.className = 'status-card ' + (isDominate ? 'dominate' : 'submissive');
+                statusIcon.textContent = isDominate ? '👑' : '🤷';
+                statusText.textContent = isDominate ? 'Oggi dominie' : 'Oggi sei dominata';
+                statusName.textContent = `Ciao, ${currentUser}`;
+
+                const nextReset = getNextResetTime();
+                resetInfo.textContent = `Si resetta alle 7:00 di domani (${formatDate(nextReset)})`;
+            } else {
+                // Mostra form
+                choiceForm.style.display = 'block';
+                statusCard.style.display = 'none';
+                changeMindBtn.style.display = 'none';
+                nameInput.value = '';
+                submitBtn.disabled = true;
+                choiceBtns.forEach(btn => btn.classList.remove('selected'));
+            }
+        }
+
+        function updateAdminUI() {
+            const responses = getTodayResponses();
+
+            // Stats
+            const total = responses.length;
+            const dominate = responses.filter(r => r.choice === 'dominate').length;
+            const submissive = responses.filter(r => r.choice === 'submissive').length;
+
+            statTotal.textContent = total;
+            statDominate.textContent = dominate;
+            statSubmissive.textContent = submissive;
+
+            // List
+            if (responses.length === 0) {
+                responsesList.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <p>Nessuna risposta per oggi</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.5rem;">Le risposte verranno mostrate qui</p>
+                    </div>
+                `;
+            } else {
+                // Ordina per timestamp (più recenti prima)
+                responses.sort((a, b) => b.timestamp - a.timestamp);
+
+                responsesList.innerHTML = responses.map(r => {
+                    const time = new Date(r.timestamp);
+                    const isDominate = r.choice === 'dominate';
+                    return `
+                        <div class="response-item">
+                            <div class="response-info">
+                                <div class="response-name">${escapeHtml(r.name)}</div>
+                                <span class="response-choice ${isDominate ? 'dominate' : 'submissive'}">
+                                    ${isDominate ? '👑 Dominare' : '🤷 Essere dominata'}
+                                </span>
+                            </div>
+                            <div class="response-time">${formatTime(time)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== THEME ====================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcons(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcons(newTheme);
+        }
+
+        function updateThemeIcons(theme) {
+            sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
+            moonIcon.style.display = theme === 'light' ? 'block' : 'none';
+        }
+
+        // ==================== EVENT HANDLERS ====================
+        // Choice buttons
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                choiceBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentChoice = btn.dataset.choice;
+                submitBtn.disabled = !nameInput.value.trim();
+            });
+        });
+
+        // Name input
+        nameInput.addEventListener('input', () => {
+            submitBtn.disabled = !nameInput.value.trim() || !currentChoice;
+        });
+
+        // Form submit
+        choiceForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            if (name && currentChoice) {
+                saveUserChoice(name, currentChoice);
+                currentUser = name;
+                updateUserUI();
+                showToast(`Scelta salvata: ${currentChoice === 'dominate' ? '👑 Dominare' : '🤷 Essere dominata'}`, 'success');
+            }
+        });
+
+        // Change mind
+        changeMindBtn.addEventListener('click', () => {
+            clearUserChoice();
+            updateUserUI();
+            showToast('Puoi fare una nuova scelta', 'info');
+        });
+
+        // Admin access
+        adminBtn.addEventListener('click', () => {
+            modalOverlay.classList.add('active');
+            adminPasswordInput.value = '';
+            adminPasswordInput.focus();
+        });
+
+        cancelAdminBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        adminPasswordForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (adminPasswordInput.value === ADMIN_PASSWORD) {
+                modalOverlay.classList.remove('active');
+                isAdminMode = true;
+                showScreen('admin');
+                updateAdminUI();
+                showToast('Accesso admin effettuato', 'success');
+            } else {
+                showToast('Password errata', 'error');
+                adminPasswordInput.value = '';
+                adminPasswordInput.focus();
+            }
+        });
+
+        backToUserBtn.addEventListener('click', () => {
+            isAdminMode = false;
+            showScreen('user');
+            updateUserUI();
+        });
+
+        // Theme toggle
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Check for daily reset on page load
+        function checkDailyReset() {
+            const todayKey = getTodayKey();
+            const stored = localStorage.getItem(STORAGE_KEY);
+
+            if (stored) {
+                try {
+                    const data = JSON.parse(stored);
+                    if (data.date !== todayKey) {
+                        // È un nuovo giorno, resetta
+                        clearUserChoice();
+                        showToast('Nuovo giorno! La scelta è stata resettata.', 'info');
+                    }
+                } catch (e) {
+                    clearUserChoice();
+                }
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            initTheme();
+            checkDailyReset();
+
+            const hasChoice = loadUserChoice();
+            updateUserUI();
+
+            // Controlla reset ogni minuto
+            setInterval(checkDailyReset, 60000);
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
