@@ -27,7 +27,7 @@ Un sito web interattivo per GitHub Pages che permette agli utenti di scegliere o
 4. In **Source** seleziona "Deploy from a branch"
 5. Seleziona branch `main` e folder `/ (root)`
 6. Clicca **Save**
-7. Il sito sarà disponibile su `https://tuousername.github.io/dominare-sito/`
+7. Il sito sarà disponibile su https://pisans-it.github.io/dominante_o_dominata/
 
 ### Metodo 2: Tramite linea di comando
 
