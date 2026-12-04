@@ -80,12 +80,22 @@ dominan_dominat/
 └── README.md       # Questo file
 ```
 
-## 💾 Come funziona la persistenza
+## 💾 Come funziona la persistenza e la sincronizzazione tra dispositivi
 
-- **localStorage** per salvare la scelta dell'utente corrente
-- **localStorage** per salvare tutte le risposte (per l'admin)
-- **Chiave giornaliera** basata sulla data (con logica per reset alle 7:00)
-- **Nessun backend necessario** - funziona interamente lato client
+- **Scelta utente**: salvata in `localStorage` sul dispositivo corrente.
+- **Risposte condivise (Admin)**: per vedere nell'Admin le risposte inviate da **altri dispositivi** (telefoni, PC diversi), è necessario configurare un database condiviso gratuito (Firebase Realtime Database). Senza configurazione, l'Admin mostra solo le risposte salvate sul dispositivo locale.
+
+### Configurare la sincronizzazione tra dispositivi (Firebase - gratuito)
+
+1. Vai su [Firebase Console](https://console.firebase.google.com/) e crea un nuovo progetto gratuito.
+2. Nel menu a sinistra apri **Build** → **Realtime Database** → **Crea database**.
+3. Scegli la regione (es. `europe-west1`) e avvia in **modalità test** (o imposta regole con lettura/scrittura su `/responses`).
+4. Copia l'URL del database (es. `https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app`).
+5. Apri `index.html`, cerca `FIREBASE_DB_URL` e incolla l'URL:
+   ```javascript
+   const FIREBASE_DB_URL = 'https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app';
+   ```
+6. Fai commit e push su GitHub: da questo momento tutte le risposte da qualsiasi dispositivo appariranno automaticamente nel pannello Admin.
 
 ## 🎨 Personalizzazione
 
